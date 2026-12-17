@@ -3,7 +3,7 @@ export const SITE = {
   name: 'RP Packaging pvt ltd',
   tagline: 'Reliable & Sustainable Packaging Solutions',
   phone: '+91-8299563032', whatsapp: '918299563032',
-  email: 'sales@example.com', address: 'Your office address, City, State - PIN',
+  email: 'raghuvanshipolymer@gmail.com', address: 'Your office address, City, State - PIN',
 };
 export const CATEGORIES = [
   { slug: 'laminated-bags', name: 'Laminated Bags' },
