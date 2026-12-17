@@ -1,8 +1,8 @@
 // Edit these with your own business details
 export const SITE = {
-  name: 'Your Packaging Co.',
+  name: 'RP Packaging pvt ltd',
   tagline: 'Reliable & Sustainable Packaging Solutions',
-  phone: '+91-98XXXXXXXX', whatsapp: '9198XXXXXXXX',
+  phone: '+91-8299563032', whatsapp: '918299563032',
   email: 'sales@example.com', address: 'Your office address, City, State - PIN',
 };
 export const CATEGORIES = [
