@@ -10,11 +10,15 @@ export default function Admin() {
   const [p, setP] = useState(emptyP), [b, setB] = useState({ title: '', content: '' });
   const [file, setFile] = useState(null);
   const [msg, setMsg] = useState('');
-  const load = () => {
-    api.get('/products').then(setProducts).catch(() => {});
-    api.get('/blogs').then(setBlogs).catch(() => {});
-    api.get('/enquiries').then(setEnq).catch(e => { if (/log in/i.test(e.message)) { localStorage.removeItem('token'); setAuthed(false); } });
-  };
+  const arr = d => (Array.isArray(d) ? d : []);
+const load = () => {
+  api.get('/products').then(d => setProducts(arr(d))).catch(() => {});
+  api.get('/blogs').then(d => setBlogs(arr(d))).catch(() => {});
+  api.get('/enquiries').then(d => setEnq(arr(d))).catch(e => {
+    if (/log in/i.test(e.message)) { localStorage.removeItem('token'); setAuthed(false); }
+  });
+};
+
   useEffect(() => { if (authed) load(); }, [authed]);
   const doLogin = async e => {
     e.preventDefault();
