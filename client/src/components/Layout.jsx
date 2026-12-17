@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { SITE, CATEGORIES } from '../config';
 import { api } from '../api';
 
-const EnquiryCtx = createContext(() => {});
+const EnquiryCtx = createContext(() => { });
 export const useEnquiry = () => useContext(EnquiryCtx);
 
 function EnquiryModal({ product, onClose }) {
@@ -45,7 +45,9 @@ export default function Layout() {
         <span>{SITE.email}</span><a href={`tel:${SITE.phone}`}>{SITE.phone}</a>
       </div></div>
       <header className="nav"><div className="wrap row between">
-        <Link to="/" className="brand">{SITE.name}</Link>
+        <Link to="/" className="brand">
+          <img src="/logo.png" alt="Logo" className="brand-logo" />
+        </Link>
         <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}>Menu</button>
         <nav className={open ? 'open' : ''}>
           <NavLink to="/" end>Home</NavLink>
@@ -67,7 +69,7 @@ export default function Layout() {
         <div><h4>Products</h4>{CATEGORIES.map(c => <Link key={c.slug} to={`/category/${c.slug}`}>{c.name}</Link>)}</div>
         <div><h4>Get in touch</h4><p>{SITE.address}</p><p>{SITE.phone}</p><p>{SITE.email}</p></div>
       </div>
-      <div className="wrap copy">© {new Date().getFullYear()} {SITE.name}. All rights reserved.</div></footer>
+        <div className="wrap copy">© {new Date().getFullYear()} {SITE.name}. All rights reserved.</div></footer>
       <a className="wa" href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp</a>
       {enq && <EnquiryModal product={enq.product} onClose={() => setEnq(null)} />}
     </EnquiryCtx.Provider>
