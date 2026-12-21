@@ -22,7 +22,7 @@ export const seoFor = path => {
 
 export const orgJsonLd = () => ({
   '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name,
-  ...(SITE.url && { url: SITE.url }), logo: abs('/logo.png'), email: SITE.email, telephone: SITE.phone,
+  ...(SITE.url && { url: SITE.url }), logo: abs('/logo.png'), email: SITE.email, telephone: SITE.phone,telephone: SITE.phone2,
   description: PAGES['/'].desc, ...(SITE.social.length && { sameAs: SITE.social }),
 });
 export const siteJsonLd = () => SITE.url && ({ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url });
