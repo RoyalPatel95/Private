@@ -1,69 +1,99 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
-import { CATEGORIES } from '../config';
-const emptyP = { name: '', category: CATEGORIES[0].name, price: '', unit: 'Kg', style: '', pattern: '', size: '' };
+import { SITE } from '../config';
+import { useDocTitle } from '../hooks.jsx';
+import { ToastProvider, statusOf } from './admin/ui.jsx';
+import Dashboard from './admin/Dashboard.jsx';
+import Products from './admin/Products.jsx';
+import Blogs from './admin/Blogs.jsx';
+import Enquiries from './admin/Enquiries.jsx';
+
+const arr = d => (Array.isArray(d) ? d : []);
+const FETCH = { products: () => api.get('/products?limit=100'), blogs: () => api.get('/blogs'), enquiries: () => api.get('/enquiries') };
+const TABS = [['dashboard', 'Dashboard', '▦'], ['products', 'Products', '▣'], ['blogs', 'Blogs', '✎'], ['enquiries', 'Enquiries', '✉']];
+
+function Login({ notice, onDone }) {
+  const [f, setF] = useState({ email: '', password: '' });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const submit = async e => {
+    e.preventDefault(); if (busy) return;
+    setBusy(true); setErr('');
+    try { const { token } = await api.post('/auth/login', f); localStorage.setItem('token', token); onDone(); }
+    catch (x) { setErr(x.message); setBusy(false); }
+  };
+  return (
+    <div className="adm-login"><form className="adm-login-card" onSubmit={submit}>
+      <img src="/logo.png" alt="" width="64" height="60" style={{ justifySelf: 'center' }} />
+      <div className="center"><h1>Admin login</h1><p className="muted" style={{ margin: 0 }}>{SITE.name}</p></div>
+      <label>Email<input type="email" required autoComplete="username" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></label>
+      <label>Password<input type="password" required autoComplete="current-password" value={f.password} onChange={e => setF({ ...f, password: e.target.value })} /></label>
+      {(err || notice) && <p className={`notice${err ? ' err' : ''}`} role="alert">{err || notice}</p>}
+      <button className="btn" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
+      <a className="center muted" href="/">← Back to website</a>
+    </form></div>
+  );
+}
+
+function Shell({ onLogout }) {
+  const [tab, setTab] = useState('dashboard');
+  const [open, setOpen] = useState(null); // 'new' opens the add form of Products/Blogs
+  const [data, setData] = useState({ products: null, blogs: null, enquiries: null });
+  const [errs, setErrs] = useState({});
+
+  const reload = useCallback(async keys => {
+    await Promise.all((keys || Object.keys(FETCH)).map(async k => {
+      try { const d = await FETCH[k](); setData(x => ({ ...x, [k]: arr(d) })); setErrs(x => ({ ...x, [k]: '' })); }
+      catch (e) { setErrs(x => ({ ...x, [k]: e.message })); setData(x => ({ ...x, [k]: x[k] || [] })); }
+    }));
+  }, []);
+  useEffect(() => { reload(); }, [reload]);
+
+  const go = (t, o = null) => { setTab(t); setOpen(o); window.scrollTo(0, 0); };
+  const clearOpen = useCallback(() => setOpen(null), []);
+  const fresh = (data.enquiries || []).filter(e => statusOf(e) === 'new').length;
+  const failed = Object.entries(errs).filter(([, m]) => m);
+  const title = TABS.find(t => t[0] === tab)[1];
+
+  return (
+    <div className="adm">
+      <aside className="adm-side">
+        <div className="adm-brand"><img src="/logo.png" alt="" width="44" height="41" /><span>Admin</span></div>
+        <div className="adm-nav" role="tablist" aria-label="Admin sections">
+          {TABS.map(([k, label, ic]) => (
+            <button type="button" role="tab" aria-selected={tab === k} key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)}>
+              <span aria-hidden="true">{ic}</span>{label}{k === 'enquiries' && fresh > 0 && <em>{fresh}</em>}
+            </button>))}
+        </div>
+        <div className="adm-side-foot"><a href="/" target="_blank" rel="noreferrer">View website ↗</a><button type="button" onClick={onLogout}>Log out</button></div>
+      </aside>
+      <main className="adm-main">
+        <header className="adm-top"><h1>{title}</h1><span className="muted">{SITE.name}</span></header>
+        {failed.length > 0 && <p className="notice err" role="alert">Could not load {failed.map(([k]) => k).join(', ')}: {failed[0][1]} <button type="button" className="link-btn" onClick={() => reload(failed.map(([k]) => k))}>Retry</button></p>}
+        {tab === 'dashboard' && <Dashboard data={data} go={go} />}
+        {tab === 'products' && <Products items={data.products} reload={reload} open={open} clearOpen={clearOpen} />}
+        {tab === 'blogs' && <Blogs items={data.blogs} reload={reload} open={open} clearOpen={clearOpen} />}
+        {tab === 'enquiries' && <Enquiries items={data.enquiries} reload={reload} />}
+      </main>
+    </div>
+  );
+}
+
 export default function Admin() {
+  useDocTitle('Admin');
   const [authed, setAuthed] = useState(!!localStorage.getItem('token'));
-  const [login, setLogin] = useState({ email: '', password: '' });
-  const [tab, setTab] = useState('products');
-  const [products, setProducts] = useState([]), [blogs, setBlogs] = useState([]), [enq, setEnq] = useState([]);
-  const [p, setP] = useState(emptyP), [b, setB] = useState({ title: '', content: '' });
-  const [file, setFile] = useState(null);
-  const [msg, setMsg] = useState('');
-  const arr = d => (Array.isArray(d) ? d : []);
-const load = () => {
-  api.get('/products').then(d => setProducts(arr(d))).catch(() => {});
-  api.get('/blogs').then(d => setBlogs(arr(d))).catch(() => {});
-  api.get('/enquiries').then(d => setEnq(arr(d))).catch(e => {
-    if (/log in/i.test(e.message)) { localStorage.removeItem('token'); setAuthed(false); }
-  });
-};
+  const [notice, setNotice] = useState('');
 
-  useEffect(() => { if (authed) load(); }, [authed]);
-  const doLogin = async e => {
-    e.preventDefault();
-    try { const { token } = await api.post('/auth/login', login); localStorage.setItem('token', token); setAuthed(true); setMsg(''); }
-    catch (err) { setMsg(err.message); }
-  };
-  const save = async (path, data) => {
-    const fd = new FormData();
-    Object.entries(data).forEach(([k, v]) => v !== '' && fd.append(k, v));
-    if (file) fd.append('image', file);
-    try { await api.post(path, fd); setMsg('Saved'); setFile(null); e_reset(); load(); }
-    catch (err) { setMsg(err.message); }
-  };
-  const e_reset = () => { setP(emptyP); setB({ title: '', content: '' }); document.querySelectorAll('input[type=file]').forEach(i => (i.value = '')); };
-  const del = async (path, id) => { if (confirm('Delete this item?')) { await api.del(`${path}/${id}`); load(); } };
+  useEffect(() => { // keep the admin out of search engines
+    const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex,nofollow';
+    document.head.appendChild(m); return () => m.remove();
+  }, []);
+  useEffect(() => { // api.js fires this when the server rejects the token
+    const out = () => { setAuthed(false); setNotice('Session expired. Please log in again.'); };
+    window.addEventListener('auth:expired', out);
+    return () => window.removeEventListener('auth:expired', out);
+  }, []);
 
-  if (!authed) return (<div className="wrap section narrow"><h1>Admin login</h1>
-    <form className="formbox" onSubmit={doLogin}>
-      <input placeholder="Email" value={login.email} onChange={e => setLogin({ ...login, email: e.target.value })} />
-      <input placeholder="Password" type="password" value={login.password} onChange={e => setLogin({ ...login, password: e.target.value })} />
-      {msg && <p className="notice">{msg}</p>}<button className="btn">Log in</button></form></div>);
-
-  return (<div className="wrap section"><div className="row between"><h1>Admin</h1>
-    <button className="btn ghost" onClick={() => { localStorage.removeItem('token'); setAuthed(false); }}>Log out</button></div>
-    <div className="tabs">{['products', 'blogs', 'enquiries'].map(t => <button key={t} className={tab === t ? 'on' : ''} onClick={() => { setTab(t); setMsg(''); }}>{t}</button>)}</div>
-    {msg && <p className="notice">{msg}</p>}
-    {tab === 'products' && (<>
-      <form className="formbox" onSubmit={e => { e.preventDefault(); save('/products', p); }}>
-        <input placeholder="Product name" required value={p.name} onChange={e => setP({ ...p, name: e.target.value })} />
-        <select value={p.category} onChange={e => setP({ ...p, category: e.target.value })}>{CATEGORIES.map(c => <option key={c.slug}>{c.name}</option>)}</select>
-        <div className="row"><input type="number" placeholder="Price" value={p.price} onChange={e => setP({ ...p, price: e.target.value })} />
-          <input placeholder="Unit (Kg/Pc)" value={p.unit} onChange={e => setP({ ...p, unit: e.target.value })} /></div>
-        <input placeholder="Bag style (D-Cut, Loop Handle...)" value={p.style} onChange={e => setP({ ...p, style: e.target.value })} />
-        <input placeholder="Pattern (Printed, Plain...)" value={p.pattern} onChange={e => setP({ ...p, pattern: e.target.value })} />
-        <input placeholder="Size (12x14x5)" value={p.size} onChange={e => setP({ ...p, size: e.target.value })} />
-        <input type="file" accept="image/*" onChange={e => setFile(e.target.files[0])} />
-        <button className="btn">Add product</button></form>
-      <table><tbody>{products.map(x => <tr key={x._id}><td>{x.image && <img src={x.image} alt="" width="48" />}</td><td>{x.name}</td><td>{x.category}</td><td><button className="link" onClick={() => del('/products', x._id)}>Delete</button></td></tr>)}</tbody></table></>)}
-    {tab === 'blogs' && (<>
-      <form className="formbox" onSubmit={e => { e.preventDefault(); save('/blogs', b); }}>
-        <input placeholder="Title" required value={b.title} onChange={e => setB({ ...b, title: e.target.value })} />
-        <textarea placeholder="Content (new line = new paragraph)" rows="6" value={b.content} onChange={e => setB({ ...b, content: e.target.value })} />
-        <input type="file" accept="image/*" onChange={e => setFile(e.target.files[0])} />
-        <button className="btn">Publish blog</button></form>
-      <table><tbody>{blogs.map(x => <tr key={x._id}><td>{x.title}</td><td><button className="link" onClick={() => del('/blogs', x._id)}>Delete</button></td></tr>)}</tbody></table></>)}
-    {tab === 'enquiries' && (<table><tbody>{enq.map(x => <tr key={x._id}><td>{new Date(x.createdAt).toLocaleDateString('en-IN')}</td><td>{x.name}<br />{x.phone}</td><td>{x.product}</td><td>{x.message}</td></tr>)}</tbody></table>)}
-  </div>);
+  if (!authed) return <Login notice={notice} onDone={() => { setNotice(''); setAuthed(true); }} />;
+  return <ToastProvider><Shell onLogout={() => { localStorage.removeItem('token'); setNotice(''); setAuthed(false); }} /></ToastProvider>;
 }
