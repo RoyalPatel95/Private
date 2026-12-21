@@ -8,7 +8,7 @@ const ICONS = {
   'laminated-bags': (<><rect x="14" y="26" width="52" height="46" rx="6" fill="#fff" opacity=".95" /><path d="M26 26c0-22 28-22 28 0" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" /><path d="M20 34l18 34M34 30l24 38" stroke="#ffffff66" strokeWidth="6" /></>),
   'non-woven-bags': (<><rect x="14" y="26" width="52" height="46" rx="6" fill="#fff" opacity=".95" /><path d="M26 26c0-22 28-22 28 0" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" /><path d="M40 40c-9 0-14 7-14 14 9 0 14-6 14-14zM40 40c9 0 14 7 14 14-9 0-14-6-14-14z" fill="#1f5a3d" /></>),
   'sweet-box-bags': (<><path d="M14 38l26-14 26 14v32l-26 12-26-12z" fill="#fff" opacity=".95" /><path d="M14 38l26 14 26-14M40 52v30" stroke="#c9a06a" strokeWidth="4" fill="none" /><path d="M40 24c-10-10-20-2-10 4s10 4 10-4zm0 0c10-10 20-2 10 4s-10 4-10-4z" fill="#c9a06a" /></>),
-  'laminated-fabrics': (<><ellipse cx="40" cy="30" rx="26" ry="10" fill="#fff" /><path d="M14 30v32c0 6 12 10 26 10s26-4 26-10V30" fill="#fff" opacity=".9" /><path d="M20 44c10 6 30 6 40 0M20 56c10 6 30 6 40 0" stroke="#ffffff00" fill="none" /><path d="M14 46c0 6 12 10 26 10s26-4 26-10" stroke="#1f5a3d33" strokeWidth="3" fill="none" /></>),
+  // 'laminated-fabrics': (<><ellipse cx="40" cy="30" rx="26" ry="10" fill="#fff" /><path d="M14 30v32c0 6 12 10 26 10s26-4 26-10V30" fill="#fff" opacity=".9" /><path d="M20 44c10 6 30 6 40 0M20 56c10 6 30 6 40 0" stroke="#ffffff00" fill="none" /><path d="M14 46c0 6 12 10 26 10s26-4 26-10" stroke="#1f5a3d33" strokeWidth="3" fill="none" /></>),
 };
 const THEMES = ['t-gold', 't-emerald', 't-sand', 't-forest'];
 

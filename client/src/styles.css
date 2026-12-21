@@ -354,3 +354,16 @@ select.st{width:auto;padding:5px 26px 5px 12px;border:0;border-radius:99px;font-
   .adm-grid2,.adm-form,.adm-fields{grid-template-columns:1fr}.adm-preview{width:100%;max-width:260px}
   .adm-rows li{flex-wrap:wrap}.prose{font-size:1.1rem}.prose>p:first-child{font-size:1.2rem}
 }
+
+
+.phone-group {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+@media (max-width: 600px) {
+  .phone-group {
+    gap: 10px;
+  }
+}
