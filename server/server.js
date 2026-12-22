@@ -26,6 +26,26 @@ app.use(cors({ origin: origins.length ? origins : '*' }));
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', apiLimiter);
 
+app.use(express.json({ limit: '100kb' }));
+app.use('/api', apiLimiter);
+
+// ADD THIS
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Backend is running successfully 🚀'
+  });
+});
+
+// Existing health check
+app.get('/api/health', (req, res) =>
+  res.json({
+    status: 'ok',
+    db: mongoose.connection.readyState === 1 ? 'up' : 'down',
+    uptime: Math.round(process.uptime())
+  })
+);
+
 app.get('/api/health', (req, res) =>
   res.json({ status: 'ok', db: mongoose.connection.readyState === 1 ? 'up' : 'down', uptime: Math.round(process.uptime()) }));
 
